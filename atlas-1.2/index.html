@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101923">
+  <title>白银之城 · 收集地图 1.2</title>
+  <link rel="icon" href="assets/compass.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/atlas.css">
+  <script defer src="scripts/data.js"></script>
+  <script defer src="scripts/floor-theme.js"></script>
+  <script defer src="scripts/map.js"></script>
+  <script defer src="scripts/progress.js"></script>
+  <script defer src="scripts/search.js"></script>
+  <script defer src="scripts/app.js"></script>
+</head>
+<body>
+  <div id="shell">
+    <header id="top">
+      <button class="brand" id="home" aria-label="白银之城收集地图，返回全城">
+        <img src="assets/compass.svg" alt="" width="42" height="42">
+        <span><b>白银之城</b><small>收集地图 <i>·</i> 1.2</small></span>
+      </button>
+      <button id="area" class="area" data-menu="areaMenu" aria-expanded="false"><i data-icon="map"></i><span>全部街区</span><i data-icon="down"></i></button>
+      <div id="searchBox" role="search">
+        <i data-icon="search"></i>
+        <input id="query" type="search" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list" aria-label="搜索收集点" autocomplete="off" placeholder="搜索收集点、街区或攻略编号">
+        <kbd>/</kbd><button id="clear" class="iconBtn" aria-label="清空搜索" hidden><i data-icon="close"></i></button>
+        <div id="searchPanel" class="popup" hidden><div id="summary"><span role="status"></span><div id="pages" hidden><button id="searchPrev" aria-label="上一页结果"><i data-icon="left"></i></button><span></span><button id="searchNext" aria-label="下一页结果"><i data-icon="right"></i></button></div></div><div id="results" role="listbox" aria-label="搜索结果"></div><div class="keyHelp"><span>↑ ↓ 选择</span><span>Enter 定位</span><span>Esc 关闭</span></div></div>
+      </div>
+      <div id="progress" aria-label="收集进度"><div><span id="progText">全城进度</span><strong id="numbers"></strong></div><div class="track"><div></div></div></div>
+      <button id="save" class="save" data-menu="saveMenu" aria-expanded="false"><i data-icon="saved"></i><span>本地保存</span><i data-icon="down"></i></button>
+    </header>
+    <button id="saveWarning" role="alert" hidden>本地保存受限，进度仅本次有效 · 导出备份</button>
+    <main>
+      <section id="stage" aria-label="互动地图">
+        <div id="world"></div>
+        <div class="mapShade" aria-hidden="true"></div>
+        <aside id="filters" class="panel">
+          <button id="filterToggle" aria-expanded="true" aria-controls="groupContent"><i data-icon="filter"></i><b>收集筛选</b><i data-icon="up"></i></button>
+          <div id="groupContent"><div id="groups"></div>
+            <div class="filterActions"><button id="allTypes">全选</button><button id="noTypes">清空</button><button id="invert">反选</button></div>
+            <button id="hide" class="switchLine" role="switch" aria-checked="false"><span>隐藏已收集</span><i class="toggle"></i></button>
+            <button id="onlyStars" class="switchLine" role="switch" aria-checked="false"><span>只看收藏</span><small>0</small><i class="toggle"></i></button>
+          </div>
+        </aside>
+        <div id="layers" class="panel">
+          <button id="surface" class="on"><i data-icon="map"></i>全城</button>
+          <button id="floor" data-menu="floorMenu" aria-expanded="false"><i data-icon="layers"></i><span>楼层</span><i data-icon="down"></i></button>
+          <button id="mapOptions" data-menu="displayMenu" aria-expanded="false" aria-label="地图显示选项" title="地图显示选项"><i data-icon="sliders"></i><span>显示</span></button>
+        </div>
+        <div id="guideLegend" hidden></div>
+        <div id="mapFocus" hidden></div>
+        <button id="routeOpen" class="panel" data-menu="routesMenu" aria-expanded="false"><i data-icon="list"></i><span>攻略路线</span><em>53</em></button>
+        <div id="zoom" class="panel">
+          <button id="plus" title="放大" aria-label="放大地图"><i data-icon="plus"></i></button>
+          <output id="factor">1×</output>
+          <button id="minus" title="缩小" aria-label="缩小地图"><i data-icon="minus"></i></button>
+          <button id="return" title="定位到当前收集点" aria-label="定位到当前收集点"><i data-icon="locate"></i></button>
+          <button id="fit" title="适应当前区域" aria-label="适应当前区域"><i data-icon="fit"></i></button>
+        </div>
+        <button id="sources" title="使用说明与来源" aria-label="使用说明与来源"><i data-icon="info"></i><span>地图与攻略来源</span></button>
+        <div id="empty" class="panel" hidden><strong>当前条件下没有可见的收集点</strong><button>重置筛选</button></div>
+        <div id="mapWarning" class="panel" role="alert" hidden><span></span><button id="retryMap">重试</button><button id="leaveFloor">返回全城</button></div>
+        <div id="displayMenu" class="popup menu" hidden>
+          <div class="menuBar"><h3>地图显示</h3><button data-dismiss class="iconBtn" aria-label="关闭显示选项"><i data-icon="close"></i></button></div>
+          <button id="togglePins" aria-pressed="true"><i data-icon="portal"></i>传送点<i class="toggle"></i></button>
+          <button id="toggleRoute" aria-pressed="true"><i data-icon="path"></i>攻略编号与连线<i class="toggle"></i></button>
+          <button id="toggleNames" aria-pressed="true"><i data-icon="map"></i>街区与地标<i class="toggle"></i></button>
+          <button id="floorStyle" aria-pressed="true"><i data-icon="layers"></i>楼层配色<small>石板灰与古金</small><i class="toggle"></i></button>
+          <p>选集后，箭头提示演示顺序。入口虚线仅表示相对位置，跨层请看详情指引。</p>
+          <button id="pinListOpen"><i data-icon="search"></i>查找传送点<small></small><i data-icon="right"></i></button>
+        </div>
+        <div id="pinMenu" class="popup menu" hidden></div>
+        <div id="stepsMenu" class="popup menu" hidden></div>
+        <aside id="pinInfo" class="panel" aria-live="polite" hidden>
+          <i data-icon="portal"></i><div><h3></h3><small></small><p></p><button id="pinBack" hidden><i data-icon="left"></i><span></span></button></div>
+          <button id="pinClose" class="iconBtn" aria-label="关闭传送点指引"><i data-icon="close"></i></button>
+        </aside>
+        <div id="groupMenu" class="popup menu" hidden></div>
+        <div id="floorMenu" class="popup menu" hidden></div>
+        <div id="routesMenu" class="popup menu" hidden></div>
+      </section>
+      <aside id="detail" class="detail" aria-label="收集点详情" hidden></aside>
+    </main>
+    <div id="areaMenu" class="popup menu" hidden></div>
+    <div id="saveMenu" class="popup menu" hidden>
+      <h3>收集进度</h3><div id="saveMessage"></div>
+      <button id="backup"><i data-icon="download"></i>导出进度备份</button>
+      <button id="restore"><i data-icon="upload"></i>导入并合并进度</button>
+      <button id="help"><i data-icon="info"></i>使用说明与来源</button>
+    </div>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <div id="toast" role="status" hidden></div>
+  </div>
+  <dialog id="viewer" aria-label="放大图片"><div class="viewerHead"><strong></strong><div><button id="smaller" aria-label="缩小图片"><i data-icon="minus"></i></button><button id="actual">适应</button><button id="larger" aria-label="放大图片"><i data-icon="plus"></i></button><button id="viewerClose" aria-label="关闭大图"><i data-icon="close"></i></button></div></div>
+    <div id="photoStage"><img id="largeImg" alt="" draggable="false"><span id="locator" hidden></span><span id="imageWarning" role="alert" hidden>此图未载入，请切换图片或重新解压离线包。</span></div>
+    <div class="viewerFoot"><button id="picPrev" aria-label="上一张"><i data-icon="left"></i></button><span></span><button id="picNext" aria-label="下一张"><i data-icon="right"></i></button></div>
+  </dialog>
+  <dialog id="about"><button id="aboutClose" class="iconBtn" aria-label="关闭说明"><i data-icon="close"></i></button>
+    <img src="assets/compass.svg" width="48" height="48" alt=""><h2>白银之城 · 收集地图</h2>
+    <p>滚轮或双指缩放，拖动平移。点数字展开附近的收集点。点击图标或搜索「临河区 第1号」「P36 23」「中心环塔 B4」可查看实景。键盘按 / 搜索，按 Esc 返回。</p>
+    <p>点星星可收藏暂时去不了的位置。按住 Shift 点击分类只看这一类。上一处和下一处会跳过已筛掉的点。「收集并前往下一处」会勾选当前点，按演示顺序打开范围内下一个未收集的点。搜索可临时查看隐藏项。点图片放大，左右箭头切图。</p>
+    <h3>地图显示与攻略路线</h3>
+    <p>从右上角「显示」查找传送点，也可直接点地图上的青色菱形查看指引。地图仅显示当前层的传送点，名称按附近地标整理。图标密集时，列表仍可直接定位。中心环塔按传送菜单层归档，实际通行高度请看指引。查看传送点后点「返回」可重新打开刚才的收集点和图片。实际解锁状态以游戏为准。「楼层配色」关闭后恢复原图。</p>
+    <p>选择攻略分集后，点击「按顺序」查看演示列表，或从首个可见的未收集点开始。金色数字对应视频底栏，箭头表示演示先后。跳转、跨层、间隔过远或中间有筛掉的点时不连线。入口虚线只表示平面位置。搜索结果可翻页，按 ↑ ↓ 跨页选择，按 Page Up 或 Page Down 翻页。</p>
+    <h3>攻略与楼层</h3>
+    <p>全城图展示所有点位的平面位置。选择有独立平面图的点位会自动切层。没有独立底图时，请参照实景图和文字指引。地表入口和目标之间可能隔着建筑或不同楼层，按指引行走。副本主点只计一个编号，内部每只箱子可独立勾选。P40、P41 可查看已解锁的地下传送起点，回到目标楼层后继续。</p>
+    <p>「P36 23」按视频底栏查找，「P36 图23」查开场编号图，两者可能对应不同点位。搜「P16 37 第6箱」直达子箱图片。楼层可搜「环河警局F2」「中心环塔地下一层」，保险箱可直接搜四位密码。分集 P1 是准备说明，P52 按内容归入教堂南区坊间流言。实景图保留原画面，回看视频默认提前三秒开始。</p>
+    <p>建议先推进主线「记者之死案」，解锁骑马飞行，点亮传送点，并把游戏小地图设为锁定方向。分集编号以视频底栏为主，个别共用画面或错号在详情中注明。</p>
+    <h3>资料来源</h3>
+    <p>攻略与画面来自 <a href="https://www.bilibili.com/video/BV1pTCQzrEb8/" target="_blank" rel="noopener noreferrer">在下油甘 · 白银之城 1.0 全收集一条龙 ↗</a>。视频中的部分战斗省略，点位以实际游戏版本为准。</p>
+    <p>城市底图、楼层图和坐标校对参考 <a href="https://silverpalace.life/zh-hans/map/" target="_blank" rel="noopener noreferrer">SilverPalace.life 互动地图 ↗</a>。游戏图像归 Elementa / Silver Studio 等原权利人所有。本页仅供个人本地查阅。</p>
+    <h3>进度保存在此浏览器</h3><p>清理浏览器数据、更换浏览器或移动文件可能使旧进度不可见。可从顶部菜单导出进度，之后导入即可合并。若出现部分恢复提示，请先导出可读进度，并保留原始浏览器数据。查看外部来源时需要联网。</p>
+  </dialog>
+  <noscript>请使用开启了 JavaScript 的本地浏览器打开此页。</noscript>
+</body>
+</html>
